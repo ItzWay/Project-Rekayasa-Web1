@@ -12,6 +12,10 @@ class Project extends Model
 
     protected $table = 'projects';
 
+    public $incrementing = true;
+
+    protected $keyType = 'int';
+
     protected $fillable = [
         'title',
         'description',

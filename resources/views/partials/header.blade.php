@@ -4,6 +4,7 @@
         <div class="navbar-nav">
             <a class="nav-link" href="{{ url('/') }}">Home</a>
             <a class="nav-link" href="{{ url('/profile') }}">Profile</a>
+            <a class="nav-link" href="{{ url('/project') }}">project</a>
             <a class="nav-link" href="{{ url('/about') }}">About</a>
         </div>
     </div>
