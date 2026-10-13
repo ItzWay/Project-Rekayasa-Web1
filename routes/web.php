@@ -20,3 +20,10 @@ Route::get('/about', function () {
 });
 
 Route::get('/mahasiswa', [MahasiswaController::class, 'index']);
+
+
+Route::prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', function () {
+        return view('admin.home');
+    })->name('home');
+});
