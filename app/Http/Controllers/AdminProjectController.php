@@ -98,9 +98,6 @@ class AdminProjectController extends Controller
             ->with('success', 'Data berhasil diperbarui');
     }
 
-    /**
-     * Menghapus project.
-     */
     public function destroy(string $id)
     {
         $project = Project::findOrFail($id);
