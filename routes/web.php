@@ -3,6 +3,7 @@
 use App\Http\Controllers\MahasiswaController;
 use App\Http\Controllers\ProjectController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AdminProjectController;
 
 Route::get('/', function () {
     return view('page.home');
@@ -26,4 +27,6 @@ Route::prefix('admin')->name('admin.')->group(function () {
     Route::get('/', function () {
         return view('admin.home');
     })->name('home');
+
+    Route::resource('project', AdminProjectController::class);
 });
