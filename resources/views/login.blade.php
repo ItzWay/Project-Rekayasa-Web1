@@ -5,18 +5,35 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+
     <style>
-        body {
-            background-color: #000;
-            /* background-image: url('{{ asset(' images/bg-login.jpg') }}'); */
+        /* body {
+            background-image: url('{{ asset(' images/bg-login-admin.jpg') }}');
             background-size: cover;
             background-position: center;
             background-repeat: no-repeat;
             position: relative;
+        } */
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: -1;
+        }
+
+        .card {
+            background-color: rgba(255, 255, 255, 0.9);
         }
     </style>
 </head>
+
 
 <body>
     <div class="container min-vh-100 d-flex justify-content-center align-items-center">

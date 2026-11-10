@@ -33,5 +33,11 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
         return view('admin.home');
     })->name('home');
 
+    Route::get('/project/pdf', [AdminProjectController::class, 'exportPdf'])->name('project.pdf');
+    Route::get('project/{id}/pdf', [AdminProjectController::class, 'exportPdfById'])
+        ->name('project.pdfSingle');
     Route::resource('project', AdminProjectController::class);
 });
+
+Route::get('/admin/dashboard', [AdminProjectController::class, 'index'])
+    ->name('admin.dashboard');
