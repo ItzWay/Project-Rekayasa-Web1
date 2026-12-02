@@ -3,67 +3,81 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
-use Barryvdh\DomPDF\Facade\Pdf;
 use App\Models\Project;
-
-
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class AdminProjectController extends Controller
 {
-
+    /**
+     * Display a listing of the resource.
+     */
     public function index()
     {
+        //
         $projects = Project::latest()->get();
-
+        
         return view('admin.projects.index', compact('projects'));
     }
 
+    /**
+     * Show the form for creating a new resource.
+     */
     public function create()
     {
+        //
         return view('admin.projects.create');
     }
 
+    /**
+     * Store a newly created resource in storage.
+     */
     public function store(Request $request)
     {
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'teknologi' => 'required|string|max:255',
+            'status' => 'required|string|max:50',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
-        File::ensureDirectoryExists(public_path('images'));
+        $imageName = null;
+        if ($request->hasFile('image')) {
+            $imageName = time() . '_' . uniqid() . '.' . $request->image->extension();
+            $request->image->move(public_path('images'), $imageName);
+        }
 
-        $image = $request->file('image');
-        $imageName = $image->hashName();
+        Project::create([
+            'title' => $request->title,
+            'description' => $request->description,
+            'teknologi' => $request->teknologi,
+            'status' => $request->status,
+            'image' => $imageName,
+        ]);
 
-        $image->move(public_path('images'), $imageName);
-
-        $project = new Project();
-        $project->title = $request->title;
-        $project->description = $request->description;
-        $project->image = $imageName;
-        $project->save();
-
-        return redirect()
-            ->route('admin.project.index')
-            ->with('success', 'Data berhasil ditambahkan');
+        return redirect()->route('admin.project.index')->with('success', 'Data project berhasil ditambahkan');
     }
 
+    /**
+     * Display the specified resource.
+     */
     public function show(string $id)
     {
-        $project = Project::findOrFail($id);
-
-        return view('admin.projects.show', compact('project'));
+        //
     }
 
+    /**
+     * Show the form for editing the specified resource.
+     */
     public function edit(string $id)
     {
         $project = Project::findOrFail($id);
-
         return view('admin.projects.edit', compact('project'));
     }
 
+    /**
+     * Update the specified resource in storage.
+     */
     public function update(Request $request, string $id)
     {
         $project = Project::findOrFail($id);
@@ -71,80 +85,66 @@ class AdminProjectController extends Controller
         $request->validate([
             'title' => 'required|string|max:255',
             'description' => 'required|string',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'teknologi' => 'required|string|max:255',
+            'status' => 'required|string|max:50',
+            'image' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:2048',
         ]);
 
-        $oldImage = $project->image;
-
-        $project->title = $request->title;
-        $project->description = $request->description;
-
+        $imageName = $project->image;
         if ($request->hasFile('image')) {
-            File::ensureDirectoryExists(public_path('images'));
+            if ($project->image) {
+                $oldImagePath = public_path('images/' . $project->image);
+                if (file_exists($oldImagePath)) {
+                    unlink($oldImagePath);
+                }
+            }
 
-            $image = $request->file('image');
-            $imageName = $image->hashName();
-
-            $image->move(public_path('images'), $imageName);
-
-            $project->image = $imageName;
+            $imageName = time() . '_' . uniqid() . '.' . $request->image->extension();
+            $request->image->move(public_path('images'), $imageName);
         }
 
-        $project->save();
+        $project->update([
+            'title' => $request->title,
+            'description' => $request->description,
+            'teknologi' => $request->teknologi,
+            'status' => $request->status,
+            'image' => $imageName,
+        ]);
 
-        if ($request->hasFile('image') && $oldImage) {
-            File::delete(public_path('images/' . $oldImage));
-        }
-
-        return redirect()
-            ->route('admin.project.index')
-            ->with('success', 'Data berhasil diperbarui');
+        return redirect()->route('admin.project.index')->with('success', 'Data project berhasil diperbarui');
     }
 
+    /**
+     * Remove the specified resource from storage.
+     */
     public function destroy(string $id)
     {
+        //
         $project = Project::findOrFail($id);
-        $imageName = $project->image;
+
+        if ($project->image) {
+            $imagePath = public_path('images/' . $project->image);
+            if (file_exists($imagePath)) {
+                unlink($imagePath);
+            }
+        }
 
         $project->delete();
 
-        if ($imageName) {
-            File::delete(public_path('images/' . $imageName));
-        }
-
-        return redirect()
-            ->route('admin.project.index')
-            ->with('success', 'Data berhasil dihapus');
+        return redirect()->route('admin.project.index')->with('success', 'Data berhasil dihapus');
     }
-
-    public function pdf()
-    {
-        $projects = Project::latest()->get();
-
-        $pdf = pdf::loadView('admin.projects.pdf', compact('projects'))
-            ->setPaper('a4', 'landscape');
-
-        return $pdf->stream('laporan-projects.pdf');
-    }
-
     public function exportPdf()
     {
         $projects = Project::all();
-
-        $pdf = pdf::loadView('admin.projects.pdf', compact('projects'))
+        $pdf = Pdf::loadView('admin.projects.pdf', compact('projects'))
             ->setPaper('a4', 'landscape');
-
-        return $pdf->stream('laporan-projects.pdf');
+        return $pdf->stream('projects.pdf');
     }
-
     public function exportPdfById($id)
     {
         $project = Project::findOrFail($id);
-
-        $pdf = Pdf::loadView('admin.projects.pdf_single', [
-            'project' => $project
-        ]);
-
-        return $pdf->stream('project-' . $project->id . '.pdf');
+        $pdf = Pdf::loadView('admin.projects.pdf_single', compact('project'))
+            ->setPaper('a4', 'portrait');
+        return $pdf->stream('project_' . $project->id . '.pdf');
     }
 }

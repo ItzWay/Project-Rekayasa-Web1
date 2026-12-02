@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class UserController extends Controller
 {
@@ -13,16 +15,45 @@ class UserController extends Controller
      */
     public function index()
     {
-        //
-        $users = User::all();
+        /** @var User|null $user */
+        $user = Auth::user();
+        $sessionToken = session('api_token');
+        $accessToken = $sessionToken ? PersonalAccessToken::findToken($sessionToken) : null;
+        $hasValidToken = $user
+            && $accessToken
+            && (int) $accessToken->tokenable_id === (int) $user->id
+            && $accessToken->tokenable_type === $user->getMorphClass();
 
-        return response()->json(
-            [
-                'success' => true,
-                'message' => 'Data user berhasil diambil.',
-                'data' => $users,
-            ]
-        );
+        if ($user && !$hasValidToken) {
+            $user->tokens()->where('name', 'web_admin_token')->delete();
+            session(['api_token' => $user->createToken('web_admin_token')->plainTextToken]);
+        }
+
+        return view('admin.users.index');
+    }
+
+    public function getData()
+    {
+        try {
+            $users = User::all();
+
+            return response()->json(
+                [
+                    'success' => true,
+                    'message' => 'Data user berhasil diambil.',
+                    'data' => $users,
+                ]
+            );
+        } catch (\Exception $e) {
+            return response()->json(
+                [
+                    'success' => false,
+                    'message' => 'Data user gagal dimuat.',
+                    'error' => $e->getMessage(),
+                ],
+                500
+            );
+        }
     }
 
     /**

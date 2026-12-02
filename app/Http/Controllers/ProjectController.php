@@ -13,7 +13,7 @@ class ProjectController extends Controller
         return view('page.project', compact('projects'));
     }
 
-    public function show(string $id)
+    public function show($id)
     {
         $project = Project::findOrFail($id);
 

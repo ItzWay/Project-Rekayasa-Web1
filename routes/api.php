@@ -1,14 +1,14 @@
 <?php
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\LoginController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\LoginController;
+use Illuminate\Support\Facades\Route;
 
-Route::post('/login', [LoginController::class, 'loginApi']);
 Route::post('/register', [LoginController::class, 'register']);
+Route::post('/login', [LoginController::class, 'loginApi']);
 
 Route::middleware('auth:sanctum')->group(function () {
-    Route::apiResource('users', UserController::class);
     Route::post('/logout', [LoginController::class, 'logoutApi']);
+    Route::get('/user', [UserController::class, 'getData'])->name('list-users');
+    Route::apiResource('users', UserController::class);
 });

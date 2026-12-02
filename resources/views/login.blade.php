@@ -59,7 +59,10 @@
                         <label for="password" class="form-label text-secondary fw-semibold small">Kata Sandi</label>
                         <input type="password" class="form-control" id="password" name="password" placeholder="••••••••" required>
                     </div>
-
+                    <div class="mb-4 text-right">
+                        <p class="text-center mt-3 small text-secondary">Email : <a class="text-decoration-none fw-semibold">dias@example.com</a></p>
+                        <p class="text-center mt-3 small text-secondary">Kata Sandi : <a class="text-decoration-none fw-semibold">password</a></p>
+                    </div>
                     <button type="submit" class="btn btn-primary w-100 py-2 rounded-3 fw-semibold">Login</button>
                 </form>
             </div>
