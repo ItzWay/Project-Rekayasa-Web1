@@ -37,7 +37,7 @@
                                 <td>{{ $project->teknologi}}</td>
                                 <td>{{ $project->status }}</td>
                                 <td>
-                                    <a href="{{ route('admin.project.pdfSingle', $project->id) }}" class="btn btn-sm btn-info" target="_blank">PDF</a>
+                                    <a href="{{ route('admin.project.pdf.single', $project->id) }}" class="btn btn-sm btn-info" target="_blank">PDF</a>
                                     <a href="{{ route('admin.project.edit', $project->id) }}" class="btn btn-sm btn-warning">Edit</a>
                                     <form action="{{ route('admin.project.destroy', $project->id) }}" method="POST" class="d-inline">
                                         <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Apakah Anda yakin ingin menghapus data ini?')">Hapus</button>

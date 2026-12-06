@@ -23,8 +23,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'dias@example.com',
             'password' => Hash::make('password')
         ]);
-        // $this->call([
-        //     ProjectSeeder::class, // <-- Tambahkan baris ini
-        // ]);
+        $this->call([
+            ProjectSeeder::class, // <-- Tambahkan baris ini
+        ]);
     }
 }
